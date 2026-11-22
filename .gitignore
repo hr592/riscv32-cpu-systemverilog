@@ -1,0 +1,10 @@
+# Verilator generated files
+obj_dir/
+*.vcd
+*.fst
+
+# macOS
+.DS_Store
+
+# Editor settings
+.vscode/
