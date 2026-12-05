@@ -5,6 +5,7 @@ logic [4:0] rs1_addr, rs2_addr, rd_addr;
 logic [2:0] alu_op;
 logic reg_write;
 logic valid;
+logic alu_src_imm;
 
 instruction_decoder dut (
     .instruction(instruction),
@@ -13,7 +14,8 @@ instruction_decoder dut (
     .rd_addr(rd_addr),
     .alu_op(alu_op),
     .reg_write(reg_write),
-    .valid(valid)
+    .valid(valid),
+    .alu_src_imm(alu_src_imm)
 );
 
 initial begin
@@ -27,7 +29,8 @@ initial begin
             rd_addr !== 5'd3 ||
             alu_op !== 3'b000 ||
             reg_write !== 1'b1 ||
-            valid !== 1'b1) begin
+            valid !== 1'b1 ||
+            alu_src_imm !== 1'b0) begin
 
             $fatal(1, "ADD decoder test failed!");
         end
@@ -44,10 +47,13 @@ initial begin
             rd_addr !== 5'd3 ||
             alu_op !== 3'b001 ||
             reg_write !== 1'b1 ||
-            valid !== 1'b1) begin
+            valid !== 1'b1 ||
+            alu_src_imm !== 1'b0) begin
 
             $fatal(1, "SUB decoder test failed!");
         end
+
+        $display("SUB decoder test passed!");
     
     // Test 3: AND x3, x1, x2
         instruction = 32'h0020F1B3;
@@ -59,7 +65,8 @@ initial begin
             rd_addr !== 5'd3 ||
             alu_op !== 3'b010 ||
             reg_write !== 1'b1 ||
-            valid !== 1'b1) begin
+            valid !== 1'b1 ||
+            alu_src_imm !== 1'b0) begin
 
             $fatal(1, "AND decoder test failed!");
         end
@@ -76,7 +83,8 @@ initial begin
             rd_addr !== 5'd3 ||
             alu_op !== 3'b011 ||
             reg_write !== 1'b1 ||
-            valid !== 1'b1) begin
+            valid !== 1'b1 ||
+            alu_src_imm !== 1'b0) begin
 
             $fatal(1, "OR decoder test failed!");
         end
@@ -93,7 +101,8 @@ initial begin
             rd_addr !== 5'd3 ||
             alu_op !== 3'b100 ||
             reg_write !== 1'b1 ||
-            valid !== 1'b1) begin
+            valid !== 1'b1 ||
+            alu_src_imm !== 1'b0) begin
 
             $fatal(1, "XOR decoder test failed!");
         end
@@ -114,7 +123,8 @@ initial begin
 
         if (valid !== 1'b0 ||
             reg_write !== 1'b0 ||
-            alu_op !== 3'b000) begin
+            alu_op !== 3'b000 ||
+            alu_src_imm !== 1'b0) begin
             $fatal(1, "Unsupported funct7 test failed!");
         end
 
@@ -134,11 +144,58 @@ initial begin
 
         if (valid !== 1'b0 ||
             reg_write !== 1'b0 ||
-            alu_op !== 3'b000) begin
+            alu_op !== 3'b000 ||
+            alu_src_imm !== 1'b0) begin
             $fatal(1, "Unsupported opcode test failed!");
         end
 
         $display("Unsupported opcode test passed!");
+
+    //Test 8: AADI 10
+        instruction = 32'h00A00093; //addi x1, x0, 10
+
+        #1;
+
+        if (valid !== 1'b1 ||
+            reg_write !== 1'b1 ||
+            alu_op !== 3'b000 ||
+            alu_src_imm !== 1'b1) begin
+            $fatal(1, "ADDI decoder test failed!");
+        end
+
+        $display("ADDI decoder test passed!");
+
+    //Test 9: AADI -3
+        instruction = 32'hFFD00093; //addi x1, x0, -3
+
+        #1;
+
+        if (valid !== 1'b1 ||
+            reg_write !== 1'b1 ||
+            alu_op !== 3'b000 ||
+            alu_src_imm !== 1'b1 ||
+            rs1_addr !== 5'd0 ||
+            rd_addr !== 5'd1) begin
+            $fatal(1, "ADDI -3 decoder test failed!");
+        end
+
+        $display("ADDI -3 decoder test passed!");
+
+    //Test 10: Unsuported I type instruction
+        instruction = 32'h00A01093;
+
+        #1;
+
+        if (valid !== 1'b0 ||
+            reg_write !== 1'b0 ||
+            alu_op !== 3'b000 ||
+            alu_src_imm !== 1'b0 ||
+            rs1_addr !== 5'd0 ||
+            rd_addr !== 5'd1) begin
+            $fatal(1, "ADDI unsupported decoder test failed!");
+        end
+
+        $display("ADDI unsupported decoder test passed!");
 
     $display("ALL TESTS PASS!");
     $finish;

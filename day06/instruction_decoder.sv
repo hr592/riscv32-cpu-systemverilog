@@ -3,7 +3,8 @@ module instruction_decoder ( //translator that produces control signals
     output logic [4:0] rs1_addr, rs2_addr, rd_addr, //register file addresses
     output logic [2:0] alu_op, //control signal designed for ALU (3 bit op)
     output logic reg_write,
-    output logic valid
+    output logic valid,
+    output logic alu_src_imm //control signal for ALU to select between register or immediate value
 );
 
 //internal signals
@@ -25,6 +26,7 @@ always_comb begin //responds to input changes
     alu_op = 3'b000;
     reg_write = 1'b0;
     valid = 1'b0;
+    alu_src_imm = 1'b0;
 
     // R-type arithmetic instructions
     if (opcode == 7'b0110011) begin
@@ -67,6 +69,18 @@ always_comb begin //responds to input changes
             end
 
         endcase
+    end
+
+    else if (opcode == 7'b0010011) begin // I-type arithmetic instructions
+
+        if (funct3 == 3'b000) begin
+        // ADDI
+        alu_op = 3'b000;
+        alu_src_imm = 1'b1;
+        reg_write = 1'b1;
+        valid = 1'b1;
+        end
+
     end
 end
 
